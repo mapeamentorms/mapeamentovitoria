@@ -1,0 +1,454 @@
+<!doctype html><html><head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+    <style>body{margin:0;padding:16px;box-sizing:border-box;font-family:system-ui,sans-serif;}</style>
+    </head><body><meta name="viewport" content="width=device-width, initial-scale=1">
+<div id="app"></div>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f3f6f9;color:#172b3a;font-family:Arial,sans-serif}
+  .wrap{max-width:1000px;margin:auto;padding:20px}
+  .hero{background:linear-gradient(135deg,#103b4b,#176b67);color:white;padding:26px;border-radius:22px}
+  .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+  h1{font-size:clamp(24px,5vw,38px);margin:10px 0 8px}
+  .hero p{max-width:680px;line-height:1.55;margin:0;color:#e4f2ef}
+  .notice{margin:16px 0;padding:14px 16px;border-radius:14px;background:#fff5d9;border:1px solid #edcf7c;color:#614b13;line-height:1.5;font-size:14px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+  .card{background:white;border:1px solid #e1e8ed;border-radius:16px;padding:15px}
+  .card .label{font-size:12px;color:#61717d}
+  .card strong{display:block;font-size:25px;margin-top:5px}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  input,select,button{font:inherit}
+  .search{flex:1;min-width:190px;padding:12px 14px;border:1px solid #ccd7de;border-radius:12px;background:white}
+  select{padding:12px;border:1px solid #ccd7de;border-radius:12px;background:white}
+  .addbtn{border:0;border-radius:12px;background:#176b67;color:white;font-weight:700;padding:12px 16px;cursor:pointer}
+  .tabs{display:flex;gap:8px;margin:8px 0 14px;overflow:auto}
+  .tabs .tab{font-size:13px}
+  .tab{white-space:nowrap;border:1px solid #d8e2e7;background:#fff;color:#35505e;border-radius:999px;padding:9px 14px;cursor:pointer}
+  .tab.active{background:#103b4b;color:#fff;border-color:#103b4b}
+  .list{display:grid;gap:10px}
+  .item{display:flex;align-items:center;gap:13px;background:white;border:1px solid #e1e8ed;border-radius:15px;padding:14px}
+  .item.done{border-color:#a8d6c7;background:#f3fbf7}
+  .check{width:22px;height:22px;accent-color:#148267;flex:0 0 auto}
+  .itemmain{min-width:0;flex:1}
+  .name{font-weight:700;line-height:1.35}
+  .meta{font-size:13px;color:#657681;margin-top:4px}
+  .badge{font-size:11px;white-space:nowrap;padding:5px 8px;border-radius:999px;background:#edf2f5;color:#405562}
+  .done .badge{background:#d9f0e6;color:#126347}
+  .empty{padding:26px;background:#fff;border-radius:15px;text-align:center;color:#657681}
+  .footer{font-size:12px;color:#657681;line-height:1.6;margin:20px 2px}
+  .footer a{color:#126c72}
+  dialog{border:0;border-radius:18px;padding:22px;width:min(440px,calc(100% - 24px));box-shadow:0 20px 70px #17374644}
+  dialog::backdrop{background:#102a3890}
+  dialog h2{margin:0 0 15px}
+  .formrow{display:grid;gap:6px;margin:12px 0}
+  .formrow input,.formrow select{width:100%;padding:11px;border:1px solid #ccd7de;border-radius:10px}
+  .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  .cancel{border:1px solid #ccd7de;background:white;border-radius:10px;padding:10px 14px;cursor:pointer}
+  @media(max-width:600px){.wrap{padding:13px}.hero{padding:21px}.cards{grid-template-columns:repeat(2,1fr);gap:8px}.card{padding:12px}.card strong{font-size:21px}.item{padding:12px}.badge{font-size:10px}}
+</style>
+<script>
+const baseItems = [
+  {id:"ubs-aguas-brancas",name:"USF Águas Brancas",type:"UBS",place:"Águas Brancas"},
+  {id:"ubs-alto-jose-leal",name:"USF Alto José Leal",type:"UBS",place:"Alto José Leal"},
+  {id:"ubs-alto-jose-leal-ii",name:"USF Alto José Leal II",type:"UBS",place:"Alto José Leal"},
+  {id:"ubs-amparo",name:"USF Amparo",type:"UBS",place:"Amparo"},
+  {id:"ubs-bela-vista-i",name:"USF Bela Vista I",type:"UBS",place:"Bela Vista"},
+  {id:"ubs-bela-vista-ii",name:"USF Bela Vista II",type:"UBS",place:"Bela Vista"},
+  {id:"ubs-caic",name:"USF CAIC",type:"UBS",place:"Águas Brancas"},
+  {id:"ubs-caicara",name:"USF Caiçara",type:"UBS",place:"Caiçara"},
+  {id:"ubs-cajueiro",name:"UBS Cajueiro",type:"UBS",place:"Cajueiro",visited:true},
+  {id:"ubs-cidade-de-deus",name:"USF Cidade de Deus",type:"UBS",place:"Cidade de Deus"},
+  {id:"ubs-matadouro",name:"USF do Matadouro",type:"UBS",place:"Matadouro"},
+  {id:"ubs-dr-alvinho",name:"USF Dr. Alvinho",type:"UBS",place:"Nossa Senhora do Amparo"},
+  {id:"ubs-galileia",name:"USF Galileia",type:"UBS",place:"Zona rural"},
+  {id:"ubs-gamileira",name:"USF Gamileira",type:"UBS",place:"Sítio Gamileira"},
+  {id:"ubs-ira",name:"USF Ira",type:"UBS",place:"Loteamento Conceição"},
+  {id:"ubs-jardim-ipiranga",name:"USF Jardim Ipiranga",type:"UBS",place:"Jardim Ipiranga",visited:true},
+  {id:"ubs-jardim-ipiranga-ii",name:"USF Jardim Ipiranga II",type:"UBS",place:"Jardim Ipiranga"},
+  {id:"ubs-ladeira-de-pedras",name:"USF Ladeira de Pedras",type:"UBS",place:"Zona rural"},
+  {id:"ubs-lagoa-redonda",name:"USF Lagoa Redonda",type:"UBS",place:"Lagoa Redonda"},
+  {id:"ubs-livramento",name:"UBS / USF Livramento",type:"UBS",place:"Livramento",visited:true},
+  {id:"ubs-lidia-queiroz",name:"USF Lídia Queiroz",type:"UBS",place:"Lídia Queiroz"},
+  {id:"ubs-loteamento-bau",name:"USF Loteamento de Baú",type:"UBS",place:"Bela Vista",visited:true},
+  {id:"ubs-conceicao-i",name:"USF Loteamento Conceição I",type:"UBS",place:"Loteamento Conceição"},
+  {id:"ubs-conceicao-ii",name:"USF Loteamento Conceição II",type:"UBS",place:"Loteamento Conceição"},
+  {id:"ubs-luiz-gonzaga",name:"USF Luiz Gonzaga",type:"UBS",place:"Loteamento Luiz Gonzaga"},
+  {id:"ubs-maranhao",name:"USF Maranhão",type:"UBS",place:"Maranhão"},
+  {id:"ubs-maranhao-anexo",name:"USF Maranhão Anexo",type:"UBS",place:"Redenção"},
+  {id:"ubs-maues",name:"USF Maués",type:"UBS",place:"Maués"},
+  {id:"ubs-matriz",name:"UBS Matriz / Clínica do Idoso",type:"UBS",place:"Matriz",visited:true},
+  {id:"ubs-matriz-anexo",name:"USF Matriz Anexo Primitivo",type:"UBS",place:"Matriz"},
+  {id:"ubs-militina",name:"USF Militina",type:"UBS",place:"Militina"},
+  {id:"ubs-pacas",name:"USF Pacas",type:"UBS",place:"Pacas"},
+  {id:"ubs-pirituba-ii",name:"USF Pirituba II",type:"UBS",place:"Pirituba"},
+  {id:"ubs-redencao",name:"UBS Redenção",type:"UBS",place:"Redenção",visited:true},
+  {id:"ubs-mario-bezerra",name:"UBS Mário Bezerra",type:"UBS",place:"Mário Bezerra",visited:true},
+  {id:"ubs-jardim-sao-pedro-i",name:"USF Jardim São Pedro I",type:"UBS",place:"Jardim São Pedro"},
+  {id:"ubs-pacs-1",name:"PACS 1 Vitória de Santo Antão",type:"UBS",place:"Matriz"},
+  {id:"ubs-pacs-2",name:"PACS 2 Vitória de Santo Antão",type:"UBS",place:"Livramento"},
+  {id:"ubs-expresso-saude",name:"Expresso Saúde Moto Táxi e Taxista",type:"UBS",place:"Matriz"},
+  {id:"ubs-anexo-alto-reservatorio",name:"Anexo Alto do Reservatório",type:"UBS",place:"Alto do Reservatório"},
+  {id:"ubs-base-samu",name:"Base Descentralizada do SAMU",type:"UBS",place:"Redenção"},
+
+  {id:"pombos-policlinica",name:"Policlínica Ambulatorial Pombos",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-psf-sao-gustavo",name:"PSF São Gustavo",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-secretaria-saude",name:"Secretaria Municipal de Saúde",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-academia-cidades",name:"Academia das Cidades",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-psf-hildebrando",name:"PSF Hildebrando Ferreira da Silva",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-usb-centro",name:"USB Centro",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-hospital-virginia-colaco",name:"Hospital Geral Virgínia Colaço Dias",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-usf-joao-farias",name:"USF João Farias",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-psf-sebastiao-apolinario",name:"PSF Sebastião Apolinário da Silva",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-laboratorio-analises",name:"Laboratório Municipal de Análises Clínicas de Pombos",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-ceo",name:"CEO — Centro de Especialidades Odontológicas de Pombos",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-psf-nossa-senhora-carmo",name:"PSF Nossa Senhora do Carmo",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-psf-antonio-bandeira",name:"PSF Antônio Bandeira",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-psf-severina-pedroso",name:"PSF Severina Pedroso da Cunha",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-vigilancia-sanitaria",name:"Departamento da Vigilância Sanitária",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-laboratorio-protese",name:"Laboratório Regional de Prótese Dentária de Pombos",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-psf-cha-patinhos",name:"PSF Chã dos Patinhos",type:"Saúde",place:"Localização a confirmar",municipality:"Pombos"},
+
+  {id:"pombos-school-onze-de-dezembro",name:"Colégio Municipal Onze de Dezembro",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-antonio-simplicio",name:"Colégio Antonio Simplicio de Lorena",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-francisco-evangelista",name:"Colégio Municipal Dr. Francisco de Oliveira Evangelista",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-candida-mauricio",name:"Entidade Municipal Cândida Maurício de Melo",type:"Escola",place:"Centro · localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-amadeu-pereira",name:"Escola Municipal Amadeu Pereira dos Santos",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-austriclinio-lorena",name:"Escola Municipal Austriclinio Carlos de Lorena",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-barnabe-oliveira",name:"Escola Municipal Barnabé José de Oliveira",type:"Escola",place:"Zona rural",municipality:"Pombos"},
+  {id:"pombos-school-cha-patinhos",name:"Escola Municipal Chã dos Patinhos",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-dois-leoes",name:"Escola Municipal Dois Leões",type:"Escola",place:"Dois Leões",municipality:"Pombos"},
+  {id:"pombos-school-florentino-pimentel",name:"Escola Municipal Florentino Pimentel",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-joao-alves-freitas",name:"Escola Municipal João Alves de Freitas",type:"Escola",place:"Zona rural",municipality:"Pombos"},
+  {id:"pombos-school-jose-correia-souza",name:"Escola Municipal José Correia de Souza",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-jose-evaristo",name:"Escola Municipal José Evaristo dos Santos",type:"Escola",place:"Zona rural",municipality:"Pombos"},
+  {id:"pombos-school-jose-vicente",name:"Escola Municipal José Vicente Dias",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-luiz-antonio",name:"Escola Municipal Luiz Antonio de Albuquerque",type:"Escola",place:"Zona rural",municipality:"Pombos"},
+  {id:"pombos-school-manoel-francisco",name:"Escola Municipal Manoel Francisco de Lima",type:"Escola",place:"Zona rural",municipality:"Pombos"},
+  {id:"pombos-school-manoel-juvino",name:"Escola Municipal Manoel Juvino Pereira",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-marechal-castelo-branco",name:"Escola Municipal Marechal Castelo Branco",type:"Escola",place:"Água Azul",municipality:"Pombos"},
+  {id:"pombos-school-prefeito-jose-joao",name:"Escola Municipal Prefeito José João da Silva",type:"Escola",place:"Zona rural",municipality:"Pombos"},
+  {id:"pombos-school-roberto-cavalcanti",name:"Escola Municipal Professor Roberto Cavalcanti Teixeira",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-rui-barbosa",name:"Escola Municipal Professor Rui Barbosa",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-margarida-alves",name:"Escola Municipal Professora Margarida Alves",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-maria-dores-assuncao",name:"Escola Municipal Professora Maria das Dores D'Assunção Queiroz",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-santa-ana",name:"Escola Municipal Santa Ana",type:"Escola",place:"São João Novo",municipality:"Pombos"},
+  {id:"pombos-school-varzea-grande",name:"Escola Municipal Várzea Grande",type:"Escola",place:"Localização a confirmar",municipality:"Pombos"},
+  {id:"pombos-school-pending-identification",name:"Unidade escolar municipal — nome a confirmar",type:"Escola",place:"Registro adicional informado no diretório; denominação e localização a confirmar",municipality:"Pombos"},
+
+  {id:"primavera-psf-herotildes",name:"Posto da Saúde da Família Herotildes Pereira de Lira",type:"Saúde",place:"Centro · Rua Barão de Frexeiras, s/n",municipality:"Primavera"},
+  {id:"primavera-ubs-mauricio-bezerra",name:"UBS Maurício Bezerra de Barros Neto",type:"Saúde",place:"Residencial · Rua Professor Walter Luiz do Carmo Melo, 22",municipality:"Primavera"},
+  {id:"primavera-psf-jose-fernando",name:"Posto de Saúde da Família José Fernando da Silva",type:"Saúde",place:"João Murilo · Rua João Murilo, 1",municipality:"Primavera"},
+  {id:"primavera-psf-angela-maria",name:"Posto de Saúde da Família Ângela Maria Silva dos Santos",type:"Saúde",place:"Vila Pedra Branca · Povoado de Pedra Branca, 3",municipality:"Primavera"},
+  {id:"primavera-psf-damiao-bezerra",name:"Posto de Saúde da Família Damião Bezerra Gomes",type:"Saúde",place:"Barra · Invasão da Barra, s/n",municipality:"Primavera"},
+  {id:"primavera-emulti",name:"eMulti Complementar",type:"Saúde",place:"Localização a confirmar",municipality:"Primavera"},
+  {id:"primavera-pronto-atendimento-menino-deus",name:"Pronto Atendimento Menino Deus",type:"Saúde",place:"Localização a confirmar",municipality:"Primavera"},
+  {id:"primavera-rede-frios",name:"Rede de Frios de Primavera",type:"Saúde",place:"Localização a confirmar",municipality:"Primavera"},
+  {id:"primavera-samu",name:"SAMU 192 Primavera",type:"Saúde",place:"Localização a confirmar",municipality:"Primavera"},
+  {id:"primavera-secretaria-saude",name:"Secretaria de Saúde de Primavera",type:"Saúde",place:"Localização a confirmar",municipality:"Primavera"},
+  {id:"primavera-ceamp",name:"CEAMP",type:"Saúde",place:"Localização a confirmar",municipality:"Primavera"},
+  {id:"primavera-centro-fisioterapia",name:"Centro de Fisioterapia",type:"Saúde",place:"Localização a confirmar",municipality:"Primavera"},
+  {id:"primavera-sesb",name:"SESB de Primavera",type:"Saúde",place:"Localização a confirmar",municipality:"Primavera"},
+  {id:"primavera-centro-especialidades",name:"Centro de Especialidade de Primavera",type:"Saúde",place:"Localização a confirmar",municipality:"Primavera"},
+
+  {id:"primavera-school-santo-antonio",name:"Escola Municipal Santo Antonio",type:"Escola",place:"Centro",municipality:"Primavera"},
+  {id:"primavera-school-visgueiro",name:"Escola Municipal de Visgueiro",type:"Escola",place:"Engenho Visgueiro · zona rural",municipality:"Primavera"},
+  {id:"primavera-school-arthur-orlando",name:"Escola Municipal Dr. Arthur Orlando de Andrade Bezerra",type:"Escola",place:"Travessa da Barra",municipality:"Primavera"},
+  {id:"primavera-school-idalina-figueiredo",name:"Escola Municipal Idalina Figueiredo",type:"Escola",place:"Engenho Monte Alegre · zona rural",municipality:"Primavera"},
+  {id:"primavera-school-jose-joaquim",name:"Escola Municipal José Joaquim de Santana",type:"Escola",place:"Residencial Primavera",municipality:"Primavera"},
+  {id:"primavera-school-nossa-senhora-fatima",name:"Escola Municipal Nossa Senhora de Fátima",type:"Escola",place:"Engenho Tolerância · zona rural",municipality:"Primavera"},
+  {id:"primavera-school-oswaldo-cruz",name:"Escola Municipal Oswaldo Cruz",type:"Escola",place:"Sítio Maracujá · zona rural",municipality:"Primavera"},
+  {id:"primavera-school-sagrada-familia",name:"Escola Municipal Sagrada Família",type:"Escola",place:"Sítio Pratinha · zona rural",municipality:"Primavera"},
+  {id:"primavera-school-santa-maria",name:"Escola Municipal Santa Maria",type:"Escola",place:"Sítio Buenos Aires",municipality:"Primavera"},
+  {id:"primavera-school-unidade-riqueza",name:"Escola Municipal Unidade de Riqueza",type:"Escola",place:"Engenho Riqueza · zona rural",municipality:"Primavera"},
+  {id:"primavera-school-vital-brasil",name:"Escola Municipal Vital Brasil",type:"Escola",place:"Zona rural",municipality:"Primavera"},
+  {id:"primavera-school-joao-murilo",name:"Grupo Escolar João Murilo de Oliveira",type:"Escola",place:"João Murilo",municipality:"Primavera"},
+
+  {id:"primavera-cras",name:"CRAS — Centro de Referência de Assistência Social",type:"Assistência",place:"Vila João Murilo · Rua Nova Aurora, 31",municipality:"Primavera"},
+  {id:"primavera-creas",name:"CREAS — Centro de Referência Especializado em Assistência Social",type:"Assistência",place:"João Murilo · Rua São Severino, 71",municipality:"Primavera"},
+  {id:"primavera-cadunico",name:"CadÚnico / Programa Bolsa Família",type:"Assistência",place:"Vila João Murilo · Rua Nova Aurora, 31",municipality:"Primavera"},
+
+  {id:"school-major-manoel-fortunato",name:"Escola Municipal Major Manoel Fortunato",type:"Escola",place:"Caja"},
+  {id:"school-gilvanete-vieira-guedes",name:"Escola Municipal Professora Gilvanete Vieira Guedes",type:"Escola",place:"São Vicente de Paulo"},
+  {id:"school-3-agosto",name:"Colégio Municipal 3 de Agosto",type:"Escola",place:"Livramento"},
+  {id:"school-prefeito-manoel-holanda",name:"Escola Municipal Prefeito Manoel de Holanda Cavalcanti",type:"Escola",place:"Bela Vista"},
+  {id:"school-rosa-amelia",name:"Escola Municipal Rosa Amélia de Queiroz",type:"Escola",place:"Santana"},
+  {id:"school-pedro-ribeiro",name:"Escola Municipal Pedro Ribeiro",type:"Escola",place:"Matriz"},
+  {id:"school-caic-diogo-braga",name:"CAIC Diogo de Braga",type:"Escola",place:"Caja"},
+  {id:"school-eunice-vasconcelos",name:"CMEI Creche Municipal Professora Eunice de Vasconcelos Xavier",type:"Escola",place:"Maués"},
+  {id:"school-severina-andrade",name:"CMEI Creche Municipal Professora Severina de Andrade Moura",type:"Escola",place:"Lídia Queiroz"},
+  {id:"school-jose-joaquim",name:"Colégio Municipal Prefeito José Joaquim da Silva",type:"Escola",place:"São Vicente de Paulo"},
+  {id:"school-josefa-alvares",name:"Escola Municipal Josefa Álvares da Silva",type:"Escola",place:"Livramento"},
+  {id:"school-mariana-amalia",name:"Escola Municipal Mariana Amália",type:"Escola",place:"Livramento"},
+  {id:"school-jose-melo-xavier",name:"Escola Municipal José de Melo Xavier Junior",type:"Escola",place:"Lídia Queiroz"},
+  {id:"school-julio-augusto",name:"Escola Municipal Júlio Augusto Siqueira",type:"Escola",place:"Lídia Queiroz"},
+  {id:"school-lidia-queiroz-costa",name:"Escola Municipal Lídia Queiroz Costa",type:"Escola",place:"Lídia Queiroz"},
+  {id:"school-severino-krause",name:"Escola Municipal Severino Joaquim Krause Gonçalves",type:"Escola",place:"Lídia Queiroz"},
+  {id:"school-carice-tabocas",name:"Escola Municipal Carice de Tabocas",type:"Escola",place:"Carice de Tabocas"},
+  {id:"sec-saude-vitoria",name:"Secretaria Municipal de Saúde",type:"Saúde",place:"Matriz · Avenida Henrique de Holanda, 727",visited:true},
+  {id:"sec-educacao-vitoria",name:"Secretaria Municipal de Educação",type:"Educação",place:"Livramento · Rua Ambrósio Machado, 34",visited:true},
+  {id:"sec-assistencia-vitoria",name:"Secretaria Municipal de Assistência Social",type:"Assistência",place:"Livramento · Rua José Augusto Cavalcanti Barreto, 36",visited:true},
+  {id:"ong-instituto-dom-de-deus",name:"Instituto Dom de Deus",type:"Assistência",place:"Cajueiro",visited:true},
+  {id:"abrigo-santa-filonila-escada",name:"Fundação Dias Liz — Abrigo Santa Filonila",type:"Assistência",place:"Centro · Escada",municipality:"Escada",visited:true},
+
+  {id:"ubs-nabuco-maria-lourdes",name:"Posto Maria de Lourdes Lima da Silva",type:"UBS",place:"Rua Marilene Fraga · Alto do Cemitério",municipality:"Joaquim Nabuco"},
+  {id:"ubs-nabuco-bom-gosto",name:"Posto do PSF do Engenho Bom Gosto",type:"UBS",place:"Rua Arruado do Visgueiro · zona rural",municipality:"Joaquim Nabuco"},
+  {id:"ubs-nabuco-pacs",name:"Unidade de PACS",type:"UBS",place:"Rua Coronel Austriclínio",municipality:"Joaquim Nabuco"},
+  {id:"ubs-nabuco-cuiaba",name:"PSF de Cuiabá",type:"UBS",place:"Rua da Assembleia · Cuiabá",municipality:"Joaquim Nabuco"},
+  {id:"ubs-nabuco-manoel-mendes",name:"USF Manoel Mendes da Silva",type:"UBS",place:"Engenho Estrela do Norte · zona rural",municipality:"Joaquim Nabuco"},
+  {id:"ubs-nabuco-edmundo-barcelos",name:"UBS Edmundo Barcelos Veloso",type:"UBS",place:"Centro",municipality:"Joaquim Nabuco"},
+  {id:"ubs-nabuco-sao-miguel",name:"Posto de Saúde São Miguel",type:"UBS",place:"Avenida Central · São Miguel",municipality:"Joaquim Nabuco"},
+  {id:"ubs-nabuco-emulti",name:"eMulti Joaquim Nabuco",type:"UBS",place:"Rua Vicente Afonso · Centro",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-hospital-valdir-nicacio",name:"Hospital Municipal Valdir Nicácio Lima",type:"Saúde",place:"Centro",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-secretaria-saude",name:"Secretaria Municipal de Saúde de Joaquim Nabuco",type:"Saúde",place:"Contato: (81) 3682-1156 · smsjnabuco.pe@gmail.com",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-rede-frio",name:"Rede de Frio Municipal de Joaquim Nabuco",type:"Saúde",place:"Centro",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-centro-especialidade-paulo-roberto",name:"Centro de Especialidade Médica Paulo Roberto de Melo Bastos",type:"Saúde",place:"Rua Vicente Afonso · Centro",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-camila-fraga-rocha",name:"Escola Municipal Camila Fraga Rocha",type:"Escola",place:"Zona urbana · Rua Baixa da Areia",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-manoel-jose-c-filho",name:"Escola Municipal Manoel José da C. Filho",type:"Escola",place:"Zona rural · Engenho Bom Gosto, s/n",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-nossa-senhora-perpetuo-socorro",name:"Escola Municipal Nossa Senhora do Perpétuo Socorro",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-ademar-silva-fraga",name:"Escola Comunitária Ademar da Silva Fraga",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-fernando-augusto-ribeiro",name:"Escola Municipal Fernando Augusto P. Ribeiro",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-francisco-xavier-carvalho",name:"Escola Municipal Francisco Xavier de Carvalho",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-otacilio-souza-filho",name:"Escola Municipal Otacílio F. de Souza Filho",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-maria-elizabeth",name:"Escola Municipal Maria Elizabeth",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-maria-muniz-goes-fraga",name:"Escola Municipal Maria Muniz Góes Fraga",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-antonio-santiago-pereira-costa",name:"Grupo Escolar Antônio Santiago Pereira da Costa",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-santa-terezinha",name:"Escola Municipal Santa Terezinha",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-sao-marcos",name:"Escola Municipal São Marcos",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+  {id:"nabuco-school-amaro-oliveira-filho",name:"Escola Municipal Amaro Oliveira Filho",type:"Escola",place:"Localização a confirmar",municipality:"Joaquim Nabuco"},
+
+  {id:"moreno-psf-alto-bela-vista",name:"PSF Alto da Bela Vista",type:"UBS",place:"Alto da Bela Vista",municipality:"Moreno"},
+  {id:"moreno-psf-abc",name:"PSF ABC",type:"UBS",place:"ABC",municipality:"Moreno"},
+  {id:"moreno-psf-alto-santo-antonio",name:"PSF Alto do Santo Antônio",type:"UBS",place:"Alto do Santo Antônio",municipality:"Moreno"},
+  {id:"moreno-usf-maria-cristina-souza-leao",name:"USF Maria Cristina Souza Leão",type:"UBS",place:"Moreno",municipality:"Moreno"},
+  {id:"moreno-psf-alto-liberdade",name:"PSF Alto da Liberdade",type:"UBS",place:"Alto da Liberdade",municipality:"Moreno"},
+  {id:"moreno-psf-heraclito-montenegro",name:"PSF Heráclito Montenegro",type:"UBS",place:"Moreno",municipality:"Moreno"},
+  {id:"moreno-psf-massaranduba",name:"PSF Massaranduba",type:"UBS",place:"Massaranduba",municipality:"Moreno"},
+  {id:"moreno-psf-joao-paulo-ii",name:"PSF João Paulo II",type:"UBS",place:"João Paulo II",municipality:"Moreno"},
+  {id:"moreno-psf-carauna",name:"PSF Caraúna",type:"UBS",place:"Engenho Caraúna · zona rural",municipality:"Moreno"},
+  {id:"moreno-psf-bonanca-ii",name:"PSF Bonança II",type:"UBS",place:"Bonança",municipality:"Bonança (Moreno)"},
+
+  {id:"moreno-school-baltazar-moreno",name:"Colégio Municipal Baltazar Moreno",type:"Escola",place:"Centro",municipality:"Moreno"},
+  {id:"moreno-school-sevy-rocha",name:"Escola Municipal 1º Grau Sevy Rocha",type:"Escola",place:"Alto da Maternidade",municipality:"Moreno"},
+  {id:"moreno-school-argemiro-nepomuceno",name:"Escola Municipal Argemiro Nepomuceno",type:"Escola",place:"Pedreiras",municipality:"Moreno"},
+  {id:"moreno-school-assembleia-de-deus",name:"Escola Municipal Assembleia de Deus",type:"Escola",place:"Centro",municipality:"Moreno"},
+  {id:"moreno-school-aurea-cunha-sousa",name:"Escola Municipal Áurea da Cunha e Sousa",type:"Escola",place:"Santo Antônio",municipality:"Moreno"},
+  {id:"moreno-school-engenho-canzanza",name:"Escola Municipal de 1º Grau do Engenho Canzanza",type:"Escola",place:"Engenho Canzanza · zona rural",municipality:"Moreno"},
+  {id:"moreno-school-engenho-cumaru",name:"Escola Municipal de 1º Grau do Engenho Cumaru",type:"Escola",place:"Engenho Cumaru · zona rural",municipality:"Moreno"},
+  {id:"moreno-school-auta-franca-lins",name:"Escola Municipal Prof. Auta de França Lins",type:"Escola",place:"Loteamento Nossa Senhora da Conceição",municipality:"Moreno"},
+  {id:"moreno-school-padre-edmund-kleipool",name:"Escola Municipal Padre Edmund Kleipool",type:"Escola",place:"Massaranduba",municipality:"Moreno"},
+  {id:"moreno-school-maria-carmo-arcoverde",name:"Escola Municipal Maria do Carmo Arcoverde",type:"Escola",place:"Engenho Pinto · zona rural",municipality:"Moreno"},
+  {id:"moreno-school-engenho-jardim",name:"Escola Municipal de 1º Grau do Engenho Jardim",type:"Escola",place:"Engenho Jardim · zona rural",municipality:"Moreno"},
+  {id:"moreno-school-engenho-timbo",name:"Escola Municipal de 1º Grau do Engenho Timbó",type:"Escola",place:"Engenho Timbó · zona rural",municipality:"Moreno"},
+  {id:"moreno-school-engenho-jussara",name:"Escola Municipal de 1º Grau do Engenho Jussara",type:"Escola",place:"Engenho Jussara · zona rural",municipality:"Moreno"},
+  {id:"moreno-school-otoniel-lopes",name:"Escola Municipal Otoniel Lopes",type:"Escola",place:"Nossa Senhora de Fátima",municipality:"Moreno"},
+
+  {id:"bonanca-school-wilson-bernardino-arruda",name:"Escola Municipal Wilson Bernardino de Arruda",type:"Escola",place:"Bonança",municipality:"Bonança (Moreno)"},
+  {id:"bonanca-school-gerson-carneiro-silva",name:"Escola Municipal Gerson Carneiro da Silva",type:"Escola",place:"Bonança",municipality:"Bonança (Moreno)"},
+  {id:"bonanca-school-5-julho",name:"Escola Municipal de 1º Grau 5 de Julho",type:"Escola",place:"Bonança · BR-232",municipality:"Bonança (Moreno)"},
+  {id:"bonanca-school-jornalista-edson-regis",name:"Escola Municipal Jornalista Edson Régis",type:"Escola",place:"Bonança",municipality:"Bonança (Moreno)"},
+
+  {id:"moreno-cras-casa-familia",name:"CRAS Casa da Família",type:"Assistência",place:"Centro · Av. Dr. Sofrônio Portela, 4391",municipality:"Moreno"},
+  {id:"moreno-creas",name:"CREAS Moreno",type:"Assistência",place:"Moreno",municipality:"Moreno"},
+  {id:"moreno-cadunico",name:"Posto de Atendimento do Cadastro Único",type:"Assistência",place:"Alto da Maternidade · Av. Cleto Campelo, 2427",municipality:"Moreno"},
+  {id:"moreno-secretaria-assistencia",name:"Secretaria Municipal de Assistência Social",type:"Assistência",place:"Centro · Av. Dr. Sofrônio Portela, 4247",municipality:"Moreno"},
+  {id:"bonanca-cras-unidade",name:"CRAS Unidade Bonança",type:"Assistência",place:"Bonança · Rua Apolônio Manoel Santos, 6",municipality:"Bonança (Moreno)"},
+
+  {id:"escada-unidade-saude-maximo-alves",name:"Unidade de Saúde Máximo Alves de Souza",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-centro-saude-homem",name:"Centro de Saúde do Homem Escada",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-ceo",name:"Centro de Especialidade Odontológica de Escada",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-unidade-saude-timboassu",name:"Unidade de Saúde Timboassu",type:"Saúde",place:"Timboassu · endereço a confirmar",municipality:"Escada"},
+  {id:"escada-ubs-maracuja",name:"UBS Maracujá",type:"Saúde",place:"Maracujá · endereço a confirmar",municipality:"Escada"},
+  {id:"escada-central-frios",name:"Central de Frios de Escada",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-ubs-jose-hugo-durval",name:"UBS José Hugo Durval",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-hospital-regional",name:"Hospital Regional Dr. Benévolo Wanderley do Amaral",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-ubs-paulo-tarcisio",name:"UBS Paulo Tarcísio Patriota",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-ubs-joao-lins",name:"UBS João Lins de Andrade",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-sae-hiv",name:"SAE — Serviço Especializado HIV/Aids Escada",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-laboratorio-analises",name:"Laboratório de Análises Clínicas da Prefeitura de Escada",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-caf",name:"CAF Escada",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-centro-fisioterapia-elisael",name:"Centro de Fisioterapia Vereador Elisael Soares Silva",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-emulti",name:"eMulti Escada",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-ubs-lourenco-brasiliano",name:"UBS Lourenço Brasiliano",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-ubs-francisco-assis",name:"UBS Francisco de Assis Silva",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-ubs-jesus-menino",name:"UBS Jesus Menino",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-caps",name:"CAPS Escada",type:"Saúde",place:"Centro · endereço a confirmar",municipality:"Escada"},
+  {id:"escada-nasf",name:"Centro de Apoio à Estratégia Saúde da Família — NASF 1",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-centro-saude-mulher",name:"Centro de Saúde da Mulher",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-centro-saude-jesus-crucificado",name:"Centro de Saúde Jesus Crucificado",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-centro-puericultura",name:"Centro de Saúde Puericultura Lactário",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-emulti-2",name:"eMulti Escada 2",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-centro-fisioterapia-synval",name:"Centro de Fisioterapia Farmacêutico Synval de Carvalho",type:"Saúde",place:"Localização a confirmar",municipality:"Escada"},
+
+  {id:"escada-school-barao-suassuna",name:"Escola Municipal Barão de Suassuna",type:"Escola",place:"Centro",municipality:"Escada"},
+  {id:"escada-school-creche-anseio",name:"Creche Anseio de um Progresso Contínuo",type:"Escola",place:"São Francisco",municipality:"Escada"},
+  {id:"escada-school-clovis-araujo",name:"Escola Municipal Dr. Clóvis Alves Araújo",type:"Escola",place:"São Francisco",municipality:"Escada"},
+  {id:"escada-school-jose-henrique",name:"Escola Municipal Dr. José Henrique",type:"Escola",place:"Massauassu",municipality:"Escada"},
+  {id:"escada-school-edson-araujo",name:"Escola Municipal Edson de Araújo Nunes",type:"Escola",place:"Viradouro",municipality:"Escada"},
+  {id:"escada-school-cicero-dias",name:"Escola Municipal Cícero Dias",type:"Escola",place:"Nova Cidade",municipality:"Escada"},
+  {id:"escada-school-geroncio-falcao",name:"Escola Municipal Gerôncio Falcão",type:"Escola",place:"Vale Verde",municipality:"Escada"},
+  {id:"escada-school-humberto-campos",name:"Escola Municipal Humberto de Campos",type:"Escola",place:"Timboassu",municipality:"Escada"},
+  {id:"escada-school-lygia-magdala",name:"Escola Municipal Lygia Magdala de Melo",type:"Escola",place:"Frexeiras",municipality:"Escada"},
+  {id:"escada-school-marechal-costa-silva",name:"Escola Municipal Marechal Costa e Silva",type:"Escola",place:"Jaguaribe",municipality:"Escada"},
+  {id:"escada-school-maria-cabral",name:"Escola Municipal Maria Cabral de Andrade",type:"Escola",place:"Alvorada",municipality:"Escada"},
+  {id:"escada-school-maria-lins",name:"Escola Municipal Dona Maria Lins de Holanda Cavalcanti",type:"Escola",place:"Usina Barão · zona rural",municipality:"Escada"},
+  {id:"escada-school-mario-domingues",name:"Escola Municipal Mário Domingues",type:"Escola",place:"Agrovila",municipality:"Escada"},
+  {id:"escada-school-ministro-andre",name:"Escola Municipal Ministro André Cavalcanti",type:"Escola",place:"Frexeiras",municipality:"Escada"},
+  {id:"escada-school-monte-sinai",name:"Escola Municipal Monte Sinai",type:"Escola",place:"São Sebastião",municipality:"Escada"},
+  {id:"escada-school-orestes-chaves",name:"Escola Municipal Orestes Chaves",type:"Escola",place:"Nova Descoberta",municipality:"Escada"},
+  {id:"escada-school-tancredo-neves",name:"Escola Municipal Presidente Tancredo Neves",type:"Escola",place:"Nova Cidade",municipality:"Escada"},
+  {id:"escada-school-almerita-silva",name:"Escola Municipal Professora Alméria Maria Araújo da Silva",type:"Escola",place:"Nova Escada",municipality:"Escada"},
+  {id:"escada-school-maria-jose-lucas",name:"Escola Municipal Professora Maria José Lucas",type:"Escola",place:"Alto do Sacrifício",municipality:"Escada"},
+  {id:"escada-school-sao-severino",name:"Escola Municipal São Severino dos Ramos",type:"Escola",place:"Nova Escada",municipality:"Escada"},
+  {id:"escada-school-veronice-conceicao",name:"Escola Municipal Veronice Maria da Conceição",type:"Escola",place:"Centro",municipality:"Escada"},
+  {id:"escada-school-zenobio-lins",name:"Escola Municipal Zenóbio Lins",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-school-aguas-claras",name:"Escola Municipal Águas Claras",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-school-jose-domingos",name:"Escola Municipal José Domingos",type:"Escola",place:"Engenho Califórnia · zona rural",municipality:"Escada"},
+  {id:"escada-school-dona-maria-novaes",name:"Escola Municipal Dona Maria Novaes",type:"Escola",place:"Engenho Cachoeira Tapada · zona rural",municipality:"Escada"},
+  {id:"escada-school-jose-marlucio",name:"Escola Municipal José Marlúcio",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-school-jose-severino-holanda",name:"Escola Municipal José Severino de Holanda",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-school-leao-xiii",name:"Escola Municipal Leão XIII",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-school-maria-amelia",name:"Escola Municipal Maria Amélia do Monte",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-school-maria-jose-lima-araujo",name:"Escola Municipal Maria José de Lima Araújo",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-school-maria-jose-monteiro",name:"Escola Municipal Maria José Monteiro",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-school-professor-antonio-novaes",name:"Escola Municipal Dr. Antônio Novaes",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-school-crimeia",name:"Escola Municipal de Criméia",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-school-engenho-bom-fim",name:"Escola Municipal Engenho Bom Fim",type:"Escola",place:"Engenho Bom Fim · zona rural",municipality:"Escada"},
+  {id:"escada-school-mista-ana-sofia",name:"Escola Mista Ana Sofia",type:"Escola",place:"Engenho Cachoeira · zona rural",municipality:"Escada"},
+  {id:"escada-cmei-gerusa",name:"Centro Municipal de Educação Infantil Gerusa do Carmo Claudiano",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-cmei-esmeralda",name:"Centro Municipal de Educação Infantil Professora Esmeralda dos Reis Silva",type:"Escola",place:"Nova Cidade",municipality:"Escada"},
+  {id:"escada-cmei-maria-fatima",name:"Centro Municipal de Educação Infantil Professora Maria de Fátima de Lira",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-cmei-maria-izabel",name:"Centro Municipal de Educação Infantil Professora Maria Izabel de Lima",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+  {id:"escada-cmei-severina-neves",name:"Centro Municipal de Educação Infantil Professora Severina das Neves de Melo Mendes",type:"Escola",place:"Localização a confirmar",municipality:"Escada"},
+
+  {id:"escada-cras-i",name:"CRAS I — Centro de Referência de Assistência Social",type:"Assistência",place:"Centro · Avenida Coronel Antônio Marques, 21",municipality:"Escada"},
+  {id:"escada-cras-ii",name:"CRAS II — Centro de Referência de Assistência Social",type:"Assistência",place:"Jaguaribe · endereço a confirmar",municipality:"Escada"},
+  {id:"escada-cras-iii",name:"CRAS III — Centro de Referência de Assistência Social",type:"Assistência",place:"Frexeiras · Avenida Ministro André Cavalcante, 170",municipality:"Escada"},
+  {id:"escada-creas-i",name:"CREAS I — Centro de Referência Especializado de Assistência Social",type:"Assistência",place:"Centro · Rua da Matriz, 31",municipality:"Escada"}
+];
+
+function readHash(){
+  try{return JSON.parse(decodeURIComponent(location.hash.slice(1)||"{}"))}catch(e){return {}}
+}
+const saved = readHash();
+const municipalities=[
+  "Vitória de Santo Antão","Pombos","Juçaral (Cabo de Santo Agostinho)",
+  "Moreno","Escada","Bonança (Moreno)","Joaquim Nabuco","Ribeirão","Primavera"
+];
+function categoryOf(x){
+  if(x.type==="UBS"||x.type==="Saúde") return "Saúde";
+  if(x.type==="Escola"||x.type==="Educação") return "Educação";
+  return "Assistência";
+}
+let items=baseItems.map(x=>({...x,municipality:x.municipality||"Vitória de Santo Antão",category:categoryOf(x),visited:Array.isArray(saved.visited)?saved.visited.includes(x.id):!!x.visited}));
+if(Array.isArray(saved.custom)) items=items.concat(saved.custom.map(x=>({...x,municipality:x.municipality||"Vitória de Santo Antão",category:x.category||categoryOf(x)})));
+let activeMunicipality="Vitória de Santo Antão", activeCategory="Todas", activeStatus="Todas", query="";
+const app=document.getElementById("app");
+
+function persist(){
+  const data={visited:items.filter(x=>x.visited).map(x=>x.id),custom:items.filter(x=>x.custom)};
+  history.replaceState(null,"","#"+encodeURIComponent(JSON.stringify(data)));
+}
+function render(){
+  const localItems=items.filter(x=>x.municipality===activeMunicipality);
+  const done=localItems.filter(x=>x.visited).length;
+  const health=localItems.filter(x=>categoryOf(x)==="Saúde");
+  const education=localItems.filter(x=>categoryOf(x)==="Educação");
+  const assistance=localItems.filter(x=>categoryOf(x)==="Assistência");
+  app.innerHTML=`
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Painel de campo · Pernambuco</div>
+      <h1>Mapeamento de equipamentos públicos</h1>
+      <p>Escolha o município e a categoria. Marque cada local conforme a equipe concluir o mapeamento. O sistema funciona também em telas de celular.</p>
+    </header>
+    <div class="notice"><strong>Importante sobre o catálogo:</strong> Os registros de Vitória incluem equipamentos já cadastrados e informações da planilha enviada. Foram incluídas 8 instituições de saúde e 13 escolas municipais/comunitárias de Joaquim Nabuco; os nomes das escolas foram informados pelo usuário e locais não especificados aparecem como “Localização a confirmar”. Também foram incluídos equipamentos localizados em registros públicos para Moreno e o distrito de Bonança, uma lista preliminar de equipamentos de saúde e escolas municipais de Pombos, e unidades de saúde, escolas municipais e serviços de assistência social de Primavera. Nomes, funcionamento e localização devem ser confirmados com as secretarias municipais; endereços não encontrados aparecem como “Localização a confirmar”. Ribeirão está cadastrado como município, mas ainda não possui equipamentos; o catálogo precisa ser pesquisado e confirmado. Os demais municípios e categorias também precisam ser verificados. Use “＋ Adicionar local” para inserir nomes confirmados. Juçaral e Bonança estão identificados como distritos. Em Bonança (Moreno), o catálogo preliminar inclui 1 unidade de saúde, 4 escolas e 1 serviço de assistência social; a relação não está confirmada como completa, e endereços e funcionamento devem ser verificados em campo.</div>
+    <nav class="tabs" aria-label="Municípios">
+      ${municipalities.map(m=>`<button class="tab ${activeMunicipality===m?"active":""}" data-municipality="${esc(m)}">${esc(m)}</button>`).join("")}
+    </nav>
+    <section class="cards">
+      <div class="card"><div class="label">Visitas marcadas · ${esc(activeMunicipality)}</div><strong>${done} / ${localItems.length}</strong></div>
+      <div class="card"><div class="label">Saúde · cadastrados</div><strong>${health.filter(x=>x.visited).length} / ${health.length}</strong></div>
+      <div class="card"><div class="label">Educação · cadastrados</div><strong>${education.filter(x=>x.visited).length} / ${education.length}</strong></div>
+      <div class="card"><div class="label">Assistência · cadastrados</div><strong>${assistance.filter(x=>x.visited).length} / ${assistance.length}</strong></div>
+    </section>
+    <div class="controls">
+      <input id="search" class="search" placeholder="Buscar equipamento ou bairro..." value="${esc(query)}">
+      <select id="status"><option value="Todas">Todas as visitas</option><option value="Pendentes">Pendentes</option><option value="Visitadas">Visitadas</option></select>
+      <button class="addbtn" id="add">＋ Adicionar local</button>
+    </div>
+    <nav class="tabs" aria-label="Categorias">
+      ${["Todas","Saúde","Educação","Assistência"].map(c=>`<button class="tab ${activeCategory===c?"active":""}" data-category="${c}">${c}</button>`).join("")}
+    </nav>
+    <section class="list" id="list"></section>
+    <div class="footer">
+      Fontes públicas consultadas:
+      <a href="https://www.meupostinho.com.br/brasil/nordeste/pe/pernambuco/2616407-vitoria-de-santo-antao" target="_blank" rel="noopener">MeuPostinho / dados CNES para Vitória</a>,
+      <a href="https://www.superplano.com.br/pe/vitoria-de-santo-antao/ubs-postos" target="_blank" rel="noopener">SuperPlano — UBS de Vitória</a>,
+      <a href="https://escolas.com.br/municipais/pe/vitoria-de-santo-antao" target="_blank" rel="noopener">Escolas.com.br — escolas municipais de Vitória</a> e
+      <a href="https://postosdesaude.com.br/pe/joaquim-nabuco" target="_blank" rel="noopener">Postos de Saúde — Joaquim Nabuco</a>,
+      <a href="https://cnes2.datasus.gov.br/Lista_Es_Municipio.asp?NomeEstado=&VCodMunicipio=260940&VEstado=26" target="_blank" rel="noopener">CNES — estabelecimentos de saúde em Moreno</a>,
+      <a href="https://escolas.com.br/municipais/pe/moreno" target="_blank" rel="noopener">Escolas municipais de Moreno</a> e
+      <a href="https://guiacadunico.com/cras/moreno-pe/" target="_blank" rel="noopener">CRAS em Moreno</a>,
+      <a href="https://cnes2.datasus.gov.br/Listar_Mantidas.asp?VCnpj=11049848000121&VEstado=26&VNome=PREFEITURA+MUNICIPAL+DE+POMBOS" target="_blank" rel="noopener">CNES — estabelecimentos vinculados à Prefeitura de Pombos</a>,
+      <a href="https://cnes2.datasus.gov.br/Listar_Mantidas.asp?VCnpj=11294378000161&VEstado=26&VNome=PREFEITURA+MUNICIPAL+DE+PRIMAVERA" target="_blank" rel="noopener">CNES — estabelecimentos vinculados à Prefeitura de Primavera</a>,
+      <a href="https://escolas.com.br/municipais/pe/primavera" target="_blank" rel="noopener">Escolas municipais de Primavera — Censo Escolar</a> e
+      <a href="https://primavera.pe.gov.br/informacoes-uteis/" target="_blank" rel="noopener">Prefeitura de Primavera — informações úteis e serviços sociais</a>,
+      <a href="https://cnes2.datasus.gov.br/Lista_Es_Municipio.asp?NomeEstado=&VCodMunicipio=260520&VEstado=26" target="_blank" rel="noopener">CNES — estabelecimentos de saúde em Escada</a>,
+      <a href="https://escadaprafelicidade.wordpress.com/escolas/" target="_blank" rel="noopener">Escada Educa — escolas municipais</a> e
+      <a href="https://socialhub-brasil-production.up.railway.app/cras/pe/escada" target="_blank" rel="noopener">CRAS de Escada — endereços em base pública</a>.
+      Listagens públicas podem estar desatualizadas ou divergir dos cadastros municipais. Confirme nomes, funcionamento e localização com a prefeitura ou secretaria responsável. O progresso fica guardado no endereço da página; para transportar as marcações, copie o link atualizado.
+    </div>
+  </main>
+  <dialog id="dlg">
+    <form id="newForm">
+      <h2>Adicionar equipamento</h2>
+      <label class="formrow">Nome<input id="newName" required maxlength="120" placeholder="Nome da unidade, escola ou serviço"></label>
+      <label class="formrow">Categoria<select id="newType"><option value="Saúde">Saúde</option><option value="Educação">Educação</option><option value="Assistência">Assistência</option></select></label>
+      <label class="formrow">Bairro / comunidade<input id="newPlace" maxlength="120" placeholder="Opcional"></label>
+      <div class="actions"><button type="button" class="cancel" id="cancel">Cancelar</button><button class="addbtn" type="submit">Salvar local</button></div>
+    </form>
+  </dialog>`;
+  document.getElementById("status").value=activeStatus;
+  document.querySelectorAll("[data-municipality]").forEach(b=>b.onclick=()=>{activeMunicipality=b.dataset.municipality;activeCategory="Todas";render()});
+  document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.category;drawList();renderTabs()});
+  document.getElementById("search").oninput=e=>{query=e.target.value;drawList()};
+  document.getElementById("status").onchange=e=>{activeStatus=e.target.value;drawList()};
+  const dlg=document.getElementById("dlg");
+  document.getElementById("add").onclick=()=>dlg.showModal();
+  document.getElementById("cancel").onclick=()=>dlg.close();
+  document.getElementById("newForm").onsubmit=e=>{
+    e.preventDefault();
+    const nm=document.getElementById("newName").value.trim();
+    const id="custom-"+Date.now();
+    const category=document.getElementById("newType").value;
+    items.push({id,name:nm,type:category,category,municipality:activeMunicipality,place:document.getElementById("newPlace").value.trim()||"Bairro não informado",visited:false,custom:true});
+    persist();dlg.close();render();
+  };
+  drawList();
+}
+function renderTabs(){
+  document.querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b.dataset.category===activeCategory));
+}
+function drawList(){
+  const filtered=items.filter(x=>{
+    const categoryOK=activeCategory==="Todas"||categoryOf(x)===activeCategory;
+    const statusOK=activeStatus==="Todas"||(activeStatus==="Visitadas"?x.visited:!x.visited);
+    const hay=(x.name+" "+x.place+" "+x.municipality).toLocaleLowerCase("pt-BR");
+    return x.municipality===activeMunicipality&&categoryOK&&statusOK&&hay.includes(query.toLocaleLowerCase("pt-BR"));
+  });
+  const list=document.getElementById("list");
+  if(!filtered.length){list.innerHTML='<div class="empty">Nenhum equipamento cadastrado encontrado com esses filtros. Use “＋ Adicionar local” para incluir um equipamento confirmado.</div>';return}
+  list.innerHTML=filtered.map(x=>`<label class="item ${x.visited?"done":""}">
+    <input class="check" type="checkbox" data-id="${esc(x.id)}" ${x.visited?"checked":""} aria-label="Marcar visita de ${esc(x.name)}">
+    <span class="itemmain"><span class="name">${esc(x.name)}</span><span class="meta">${esc(x.place)} · ${categoryOf(x)}${x.custom?" · adicionado por você":""}</span></span>
+    <span class="badge">${x.visited?"Visitado":"Pendente"}</span>
+  </label>`).join("");
+  list.querySelectorAll(".check").forEach(c=>c.onchange=()=>{
+    const it=items.find(x=>x.id===c.dataset.id);if(it)it.visited=c.checked;
+    persist();render();
+  });
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+render();
+</script></body></html>
